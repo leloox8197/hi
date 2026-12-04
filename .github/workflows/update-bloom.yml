@@ -1,4 +1,4 @@
-name: Aggiorna bloom NRD (Netlify)
+name: Aggiorna bloom NRD (Cloudflare)
 
 on:
   schedule:
@@ -8,6 +8,9 @@ on:
 jobs:
   update:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare-worker
     steps:
       - uses: actions/checkout@v4
 
@@ -18,11 +21,9 @@ jobs:
       - name: Costruisci bloom da Hagezi NRD
         run: python build_bloom.py
 
-      - name: Carica bloom su Netlify
+      - name: Carica bloom su Cloudflare KV
         env:
-          NETLIFY_URL: ${{ secrets.NETLIFY_URL }}
-          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          curl -fsS -X POST "$NETLIFY_URL/admin/update" \
-            -H "Authorization: Bearer $ADMIN_TOKEN" \
-            --data-binary @nrd_bloom.b64
+          npx wrangler kv key put bloom --binding NRD_BLOOM --path nrd_bloom.b64 --remote
