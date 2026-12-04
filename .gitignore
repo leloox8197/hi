@@ -1,2 +1,5 @@
-# Local Netlify folder
-.netlify
+node_modules/
+.agents/
+nrd_bloom.b64
+opencode.jsonc
+.DS_Store
